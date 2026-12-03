@@ -1,0 +1,27 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Project kholo
+        run: |
+          ls -la
+          for f in *.zip; do if [ -f "$f" ]; then unzip -o "$f"; fi; done
+          dir=$(dirname "$(find . -name settings.gradle | head -n 1)")
+          if [ ! -f "$dir/settings.gradle" ]; then echo "Zip ya project nahi mila"; exit 1; fi
+          echo "PROJECT_DIR=$dir" >> "$GITHUB_ENV"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+      - run: gradle assembleDebug
+        working-directory: ${{ env.PROJECT_DIR }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SjLovesSn-apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
